@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101a30">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Family Connect">
+  <meta name="description" content="Family Connect iPhone web demo: mesajlaşma taslağı ve VERDİ çeviri arayüzü.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css">
+  <title>Family Connect · iPhone Demo</title>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="logo">F</div><div><strong>Family Connect</strong><small>VgrusV · iPhone web demo</small></div></div>
+      <span class="tag">DEMO</span>
+    </header>
+    <section class="notice" role="status"><strong>Arayüz ön izlemesi</strong> · Bu sürüm gerçek mesaj göndermez, hesap açmaz, Bluetooth veya görüntülü görüşme sağlamaz. Girilen metin yalnızca bu cihazda görünür.</section>
+    <div class="tabs" role="tablist" aria-label="Demo bölümleri">
+      <button class="tab active" id="chatTab" aria-selected="true">Mesajlar</button>
+      <button class="tab" id="installTab" aria-selected="false">iPhone'a ekle</button>
+    </div>
+    <section id="chatView">
+      <div class="person"><div class="avatar">A</div><div><strong>Aile sohbeti</strong><small>Örnek konuşma · çevrimdışı arayüz</small></div><div class="online">●</div></div>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="bubble incoming"><span class="sender">Demo</span>Merhaba! Family Connect'e hoş geldiniz.<small>Örnek mesaj</small></div>
+        <div class="bubble incoming"><span class="sender">VERDİ</span>Farklı dillerde konuşma için çeviri alanını deneyebilirsiniz.<small>Çeviri motoru henüz bağlı değil</small></div>
+      </div>
+      <div class="composer">
+        <textarea id="draft" rows="2" maxlength="1500" placeholder="Kendi dilinizde bir mesaj yazın..." aria-label="Mesaj taslağı"></textarea>
+        <div class="actions">
+          <button id="verdiButton" class="secondary" aria-expanded="false">📎 VERDİ · Dil</button>
+          <button id="sendButton" class="primary">Taslağı göster</button>
+        </div>
+        <div class="verdi" id="verdiPanel" hidden>
+          <h2>VERDİ · Çeviri taslağı</h2>
+          <p>Bu demo yalnızca çeviri akışını gösterir. Gerçek otomatik tercüme henüz etkin değildir.</p>
+          <label for="target">Hedef dil</label>
+          <select id="target"><option value="es">Español</option><option value="en">English</option><option value="tr">Türkçe</option><option value="fr">Français</option><option value="de">Deutsch</option></select>
+          <label for="instruction">VERDİ'ye talimatınız (isteğe bağlı)</label>
+          <input id="instruction" placeholder="Örn. Kibar bir İspanyolcayla çevir">
+          <button id="previewButton" class="secondary full">Çeviri durumunu göster</button>
+          <div class="preview" id="preview" aria-live="polite">Henüz otomatik çeviri bağlantısı yok.</div>
+        </div>
+      </div>
+    </section>
+    <section id="installView" hidden>
+      <div class="install"><h2>iPhone ana ekranına ekle</h2><p>Bu sayfayı <strong>Safari</strong> ile açın. Paylaş simgesine dokunun, <strong>Ana Ekrana Ekle</strong> seçeneğini seçin ve <strong>Ekle</strong> deyin.</p><p>Bu bir web uygulaması demosudur; App Store uygulaması veya gerçek Bluetooth istemcisi değildir.</p></div>
+    </section>
+    <footer>Ücretsiz tanıtım sürümü · Gerçek kişisel bilgi girmeyin.</footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
