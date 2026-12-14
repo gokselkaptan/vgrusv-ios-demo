@@ -20,13 +20,26 @@
       <div class="brand"><div class="logo">F</div><div><strong>Family Connect</strong><small>VgrusV · iPhone web demo</small></div></div>
       <span class="tag">DEMO</span>
     </header>
-    <section class="notice" role="status"><strong>Arayüz ön izlemesi</strong> · Bu sürüm gerçek mesaj göndermez, hesap açmaz, Bluetooth veya görüntülü görüşme sağlamaz. Girilen metin yalnızca bu cihazda görünür.</section>
+    <section class="notice" role="status"><strong>Deneysel eşler arası sohbet</strong> · Aynı Wi-Fi üzerindeki Android ve iPhone tarayıcıları arasında WebRTC bağlantısı denenebilir. Bağlantı için iki cihazın da kod kopyalaması gerekir. Bluetooth, hesap, çevrimdışı teslimat ve görüntülü görüşme yoktur.</section>
     <div class="tabs" role="tablist" aria-label="Demo bölümleri">
       <button class="tab active" id="chatTab" aria-selected="true">Mesajlar</button>
       <button class="tab" id="installTab" aria-selected="false">iPhone'a ekle</button>
     </div>
     <section id="chatView">
-      <div class="person"><div class="avatar">A</div><div><strong>Aile sohbeti</strong><small>Örnek konuşma · çevrimdışı arayüz</small></div><div class="online">●</div></div>
+      <section class="pairing" aria-labelledby="pairTitle">
+        <h2 id="pairTitle">İki telefonu eşleştir <span class="tag">TEST</span></h2>
+        <p>Her iki cihazda bu adresi açın ve <strong>aynı Wi-Fi</strong> ağına bağlanın. Kodları WhatsApp gibi zaten güvendiğiniz bir kanaldan değiştirin. Kodlar yerel ağ bilgisi içerebilir; herkese açık paylaşmayın.</p>
+        <div class="pairbuttons"><button id="hostButton" class="primary">1 · Davet oluştur</button><button id="guestButton" class="secondary">2 · Davete katıl</button><button id="disconnectButton" class="secondary">Bağlantıyı kes</button></div>
+        <p id="connectionStatus" role="status" aria-live="polite">Bağlantı yok · yalnızca yerel taslak</p>
+        <label for="outgoingCode">Telefonunuzdan gönderilecek eşleştirme kodu</label>
+        <textarea id="outgoingCode" rows="4" readonly placeholder="Önce davet oluştur veya davete katıl..."></textarea>
+        <button id="copyCode" class="secondary">Kodu kopyala</button>
+        <label for="incomingCode">Diğer telefondan gelen kod</label>
+        <textarea id="incomingCode" rows="4" placeholder="Karşı telefonun gönderdiği uzun kodu buraya yapıştırın..."></textarea>
+        <button id="applyCode" class="primary full">Gelen kodu uygula</button>
+        <p class="hint">A cihazı davet oluşturur ve kodu B'ye yollar. B cihazı “Davete katıl” deyip A'nın kodunu yapıştırır, “Gelen kodu uygula” der ve oluşan yanıt kodunu A'ya yollar. A da bu yanıtı uygular. Bağlantı tamamlanınca mesajlaşabilirsiniz.</p>
+      </section>
+      <div class="person"><div class="avatar">A</div><div><strong>Aile sohbeti</strong><small>Deneysel bire bir görüşme</small></div><div class="online" id="onlineIndicator">○</div></div>
       <div class="messages" id="messages" aria-live="polite">
         <div class="bubble incoming"><span class="sender">Demo</span>Merhaba! Family Connect'e hoş geldiniz.<small>Örnek mesaj</small></div>
         <div class="bubble incoming"><span class="sender">VERDİ</span>Farklı dillerde konuşma için çeviri alanını deneyebilirsiniz.<small>Çeviri motoru henüz bağlı değil</small></div>
@@ -35,7 +48,7 @@
         <textarea id="draft" rows="2" maxlength="1500" placeholder="Kendi dilinizde bir mesaj yazın..." aria-label="Mesaj taslağı"></textarea>
         <div class="actions">
           <button id="verdiButton" class="secondary" aria-expanded="false">📎 VERDİ · Dil</button>
-          <button id="sendButton" class="primary">Taslağı göster</button>
+          <button id="sendButton" class="primary">Mesaj gönder</button>
         </div>
         <div class="verdi" id="verdiPanel" hidden>
           <h2>VERDİ · Çeviri taslağı</h2>
@@ -52,7 +65,7 @@
     <section id="installView" hidden>
       <div class="install"><h2>iPhone ana ekranına ekle</h2><p>Bu sayfayı <strong>Safari</strong> ile açın. Paylaş simgesine dokunun, <strong>Ana Ekrana Ekle</strong> seçeneğini seçin ve <strong>Ekle</strong> deyin.</p><p>Bu bir web uygulaması demosudur; App Store uygulaması veya gerçek Bluetooth istemcisi değildir.</p></div>
     </section>
-    <footer>Ücretsiz tanıtım sürümü · Gerçek kişisel bilgi girmeyin.</footer>
+    <footer>Deneysel test · Mesajlar sunucuda saklanmaz. Kalıcı geçmiş, kimlik doğrulama ve teslim garantisi yoktur.</footer>
   </main>
   <script src="./app.js" defer></script>
 </body>
