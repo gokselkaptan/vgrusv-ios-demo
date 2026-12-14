@@ -2,7 +2,8 @@
 // Browser-only experimental WebRTC data channel. No signaling server or credentials.
 const byId=id=>document.getElementById(id);
 const messages=byId('messages'),draft=byId('draft'),panel=byId('verdiPanel');
-let peer=null,channel=null,role=null;
+let peer=null,channel=null,role=null,connectTimer=null;
+const STUN_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
 function status(message){byId('connectionStatus').textContent=message;}
 function connected(){return channel&&channel.readyState==='open';}
 function message(text,own,subtitle){
@@ -13,6 +14,7 @@ function message(text,own,subtitle){
  item.append(sender,body,label);messages.append(item);messages.scrollTop=messages.scrollHeight;
 }
 function resetPeer(){
+ if(connectTimer){clearTimeout(connectTimer);connectTimer=null;}
  if(channel){try{channel.close();}catch{}}
  if(peer){try{peer.close();}catch{}}
  peer=null;channel=null;role=null;
@@ -28,14 +30,16 @@ function attachChannel(ch){
 }
 function createPeer(){
  if(!('RTCPeerConnection' in window))throw Error('Bu tarayıcı WebRTC desteklemiyor.');
- // No STUN/TURN: local-network ICE only; neither a server nor a paid relay is used.
- peer=new RTCPeerConnection({iceServers:[]});
+ // Free public STUN helps peers discover public-facing candidates, no TURN relay.
+ peer=new RTCPeerConnection({iceServers:STUN_SERVERS});
  peer.onconnectionstatechange=()=>{
   if(!peer)return;
-  if(peer.connectionState==='failed'||peer.connectionState==='disconnected')status('Bağlantı kesildi. Aynı Wi-Fi ağını kontrol edin.');
+  if(peer.connectionState==='connected'&&connectTimer){clearTimeout(connectTimer);connectTimer=null;}
+  if(peer.connectionState==='failed')status('Bağlantı başarısız: Ağınız TURN aktarımı gerektiriyor olabilir; bu ücretsiz sürümde TURN yok.');
+  if(peer.connectionState==='disconnected')status('Bağlantı kesildi. İki telefonda yeniden eşleştirme yapın.');
  };
  peer.oniceconnectionstatechange=()=>{
-  if(peer&&peer.iceConnectionState==='failed')status('Eşleştirme başarısız · yerel ağ cihazları birbirini göremiyor olabilir.');
+  if(peer&&peer.iceConnectionState==='failed')status('Doğrudan bağlantı kurulamadı. NAT/güvenlik duvarı veya operatör kısıtlaması olabilir. TURN kullanılmıyor.');
  };
  peer.ondatachannel=event=>attachChannel(event.channel);
 }
@@ -44,12 +48,16 @@ async function gather(){
  if(!pc)throw Error('Önce bağlantı başlatın.');
  if(pc.iceGatheringState==='complete')return;
  await new Promise((resolve,reject)=>{
-  const timeout=setTimeout(()=>{pc.removeEventListener('icegatheringstatechange',check);reject(Error('Yerel ağ adresleri alınamadı. Tekrar deneyin.'));},15000);
+  const timeout=setTimeout(()=>{pc.removeEventListener('icegatheringstatechange',check);reject(Error('Ağ adayları 25 saniyede tamamlanamadı. Tekrar deneyin.'));},25000);
   const check=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timeout);pc.removeEventListener('icegatheringstatechange',check);resolve();}};
   pc.addEventListener('icegatheringstatechange',check);check();
  });
 }
 function code(obj){return btoa(JSON.stringify(obj));}
+function startConnectionTimer(){
+ if(connectTimer)clearTimeout(connectTimer);
+ connectTimer=setTimeout(()=>{if(peer&&!connected())status('35 saniyedir bağlantı yok. Karşılıklı kodları uyguladıysanız doğrudan P2P ağ yolu bulunamamış olabilir; TURN aktarımı tanımlı değil.');},35000);
+}
 function decode(s){
  let obj;try{obj=JSON.parse(atob(s.trim().replace(/\s/g,'')));}catch{throw Error('Kod çözülemedi. Tamamını kopyaladığınızdan emin olun.');}
  if(!obj||!['offer','answer'].includes(obj.type)||typeof obj.sdp!=='string'||obj.sdp.length>30000||!obj.sdp.startsWith('v=0'))throw Error('Eşleştirme kodu geçersiz.');
@@ -58,9 +66,9 @@ function decode(s){
 async function host(){
  resetPeer();role='host';createPeer();
  attachChannel(peer.createDataChannel('family-connect',{ordered:true}));
- await peer.setLocalDescription(await peer.createOffer());status('Yerel ağ bağlantı bilgisi hazırlanıyor...');
+ await peer.setLocalDescription(await peer.createOffer());status('İnternet bağlantı adayları (STUN) hazırlanıyor...');
  await gather();byId('outgoingCode').value=code(peer.localDescription);
- status('Davet hazır. Kodu diğer telefona gönderin, sonra gelen yanıtı aşağıya yapıştırın.');
+ status('Davet hazır. Kodu diğer telefona güvenli biçimde gönderin. Sonra yanıt kodunu bu telefona yapıştırın.');
 }
 function guest(){resetPeer();role='guest';createPeer();status('A telefonunun davet kodunu aşağıya yapıştırıp Gelen kodu uygula deyin.');}
 async function applyCode(){
@@ -68,13 +76,13 @@ async function applyCode(){
  const remote=decode(byId('incomingCode').value);
  if(role==='host'){
   if(remote.type!=='answer'||peer.signalingState!=='have-local-offer')throw Error('Bu aşamada yalnızca karşı telefonun yanıt kodu kabul edilir.');
-  await peer.setRemoteDescription(remote);status('Yanıt uygulandı · yerel ağda bağlantı aranıyor...');
+  await peer.setRemoteDescription(remote);status('Yanıt uygulandı · farklı ağlar arasında doğrudan bağlantı deneniyor...');startConnectionTimer();
  }else if(role==='guest'){
   if(remote.type!=='offer'||peer.signalingState!=='stable')throw Error('Bu aşamada bir davet kodu gerekir.');
   await peer.setRemoteDescription(remote);
   await peer.setLocalDescription(await peer.createAnswer());status('Yanıt hazırlanıyor...');
   await gather();byId('outgoingCode').value=code(peer.localDescription);
-  status('Yanıt hazır. Kodu daveti oluşturan telefona geri gönderin.');
+  status('Yanıt hazır. Bu YANIT kodunu daveti oluşturan telefona gönderin; o telefonda Gelen kodu uygula yapılmalı.');startConnectionTimer();
  }
 }
 async function run(button,fn){
@@ -125,7 +133,7 @@ byId('previewButton').addEventListener('click',()=>{
  ? 'Hedef dil: '+lang+'. VERDİ otomatik çeviri servisi bu demoda bağlı değil. Metniniz değiştirilmedi veya gönderilmedi.'
  : 'Önce bir mesaj yazın. Bu demoda otomatik çeviri henüz mevcut değil.';
 });
-window.addEventListener('pagehide',()=>{if(peer)peer.close();});
+// Keep peer alive through transient pagehide when opening share apps; mobile OS can still suspend it.
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
