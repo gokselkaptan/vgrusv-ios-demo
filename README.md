@@ -1,30 +1,41 @@
-# Family Connect — VgrusV iPhone PWA Demo
+# Family Connect — VgrusV iPhone/Android WebRTC Test
 
-This repository publishes a **public, standalone UI preview** for iPhone Safari. It is intentionally separate from the private VgrusV application.
+Public, standalone experimental browser client at **https://gokselkaptan.github.io/vgrusv-ios-demo/**, separate from the private VgrusV repository.
 
-## Demo scope
+## What works in code (not yet verified on physical phones)
 
-- Responsive chat mockup with draft-only messages.
-- VERDI language selection and instruction input; **translation is not connected**.
-- Safari “Add to Home Screen” metadata and a minimal app-shell service worker.
-- No account/login, contacts, message transmission, Bluetooth, audio/video, or real offline communications.
-- No external APIs, databases, analytics, tracking scripts, or paid services.
-- Do not enter real private messages. The demo displays typed text locally in the current page; it does not transmit it.
+- Manual offer/answer pairing between two browser tabs/devices with WebRTC DataChannel.
+- Send/receive plain UTF-8 text over the browser's encrypted WebRTC transport **when a peer connection opens**.
+- Safari Add to Home Screen PWA shell, chat view, and VERDİ UI preview (real translation **not connected**).
+- No account signup, cloud database, relay server, paid plan, or persistent message storage.
 
-## Publish for free with GitHub Pages
+## First two-phone test (same Wi-Fi)
 
-1. Open **Settings → Pages** for this public repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Choose **main** and **/(root)**, then **Save**.
-4. After GitHub reports the site is live, test: **https://gokselkaptan.github.io/vgrusv-ios-demo/**
-5. On iPhone, open that HTTPS address in Safari → Share → Add to Home Screen.
+1. Open the public HTTPS address on iPhone Safari and Android Chrome. Turn off cellular/VPN if either overrides local Wi-Fi; keep both browsers **in foreground**.
+2. Phone A selects **1 · Davet oluştur**. After its code appears, copy it and send it to Phone B through an **existing trusted messaging channel** (e.g. direct WhatsApp).
+3. Phone B selects **2 · Davete katıl**, pastes A's entire code into “Diğer telefondan gelen kod” and chooses **Gelen kodu uygula**.
+4. Phone B copies the **new answer code** and sends it back to Phone A.
+5. Phone A pastes B's answer code and presses **Gelen kodu uygula**.
+6. Only when both screens display **Bağlandı** should either person press **Mesaj gönder**. The test stops when a page closes, sleeps, or connectivity fails; reconnect by creating new codes.
 
-> The Pages URL is only functional **after** Pages has been enabled and deployment succeeded. Nothing in this repo configures Pages settings automatically.
+A and B's long pairing codes can contain local/network addresses and ICE candidates. **Never publish them in screenshots, public issues, or group chats.** This is an experimental unverified prototype with **no application-level identity verification**. Exchange codes only with the intended person through a trusted channel, and do not send confidential messages until real security review.
 
-## Privacy and limitations
+### Technical limitations
 
-Public GitHub Pages source code and assets are visible to everyone. Never copy secrets, private VgrusV source, messages, credentials, or proprietary services here. The service worker caches only the static UI shell. This demo is not the native iOS app; Safari web capabilities are different from native Bluetooth access.
+- ICE config is `iceServers: []`: **no STUN, TURN, or external signaling service**. Same Wi-Fi may work when local peer discovery is permitted; router isolation, mDNS filtering, certain mobile browser policies, and backgrounding may prevent connection. Different networks are not supported here.
+- The WebRTC transport uses DTLS, but there is no verified user identity, E2EE key verification, message delivery acknowledgement, receipt sync, persistence, offline delivery, push notifications, attachments, native BLE, or video/voice calls.
+- Exchanging codes requires a second channel; this is **not** the intended final UX.
+- VERDİ language selector is only a placeholder; **no translation is performed**.
+- No telemetry, third-party SDK, or app secrets. Code and UI are public.
 
-## Development
+## Publishing
 
-Open `index.html` in a browser to preview the interface. Service worker install requires HTTPS or localhost. No build tooling or paid account is required.
+In repository Settings → Pages, select `Deploy from a branch`, `main`, `/(root)`. Check the Pages workflow for green success; the address works only after deployment. On iPhone, open in Safari → Share → Add to Home Screen.
+
+## Costs
+
+The public GitHub Pages static site needs no Apple Developer Program subscription and no paid hosting account. We have not provisioned TURN or other billable services.
+
+## Next steps
+
+Test on two real devices, add an opt-in free/proper signaling method with a threat model, durable delivery, identity verification, and a native BLE bridge when feasible without increasing costs or exposing private code.
