@@ -99,6 +99,17 @@ byId('copyCode').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(value);status('Kod kopyalandı. Güvendiğiniz kanaldan karşı telefona gönderin.');}
  catch{byId('outgoingCode').focus();byId('outgoingCode').select();status('Otomatik kopyalama olmadı. Kodu seçip elle kopyalayın.');}
 });
+byId('shareCode').addEventListener('click',async()=>{
+ const value=byId('outgoingCode').value;
+ if(!value){status('Önce davet veya yanıt kodunu oluşturun.');return;}
+ if(navigator.share){
+  try{await navigator.share({title:'Family Connect eşleştirme kodu',text:value});status('Kod paylaşımı açıldı. Karşı telefonda kodu uygulatın.');}
+  catch(err){if(err&&err.name!=='AbortError')status('Paylaşım açılamadı. Kodu kopyala düğmesini deneyin.');}
+ }else{
+  try{await navigator.clipboard.writeText(value);status('Paylaşım menüsü yok; kod panoya kopyalandı.');}
+  catch{byId('outgoingCode').focus();byId('outgoingCode').select();status('Kod seçildi, elle kopyalayıp paylaşın.');}
+ }
+});
 byId('verdiButton').addEventListener('click',()=>{
  panel.hidden=!panel.hidden;byId('verdiButton').setAttribute('aria-expanded',String(!panel.hidden));
 });
