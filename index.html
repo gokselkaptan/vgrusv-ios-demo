@@ -33,11 +33,11 @@
         <p id="connectionStatus" role="status" aria-live="polite">Bağlantı yok · yalnızca yerel taslak</p>
         <label for="outgoingCode">Telefonunuzdan gönderilecek eşleştirme kodu</label>
         <textarea id="outgoingCode" rows="4" readonly placeholder="Önce davet oluştur veya davete katıl..."></textarea>
-        <button id="copyCode" class="secondary">Kodu kopyala</button>
+        <div class="pairbuttons"><button id="copyCode" class="secondary">Kodu kopyala</button><button id="shareCode" class="primary">Kodu paylaş</button></div>
         <label for="incomingCode">Diğer telefondan gelen kod</label>
         <textarea id="incomingCode" rows="4" placeholder="Karşı telefonun gönderdiği uzun kodu buraya yapıştırın..."></textarea>
         <button id="applyCode" class="primary full">Gelen kodu uygula</button>
-        <p class="hint">A cihazı davet oluşturur ve kodu B'ye yollar. B cihazı “Davete katıl” deyip A'nın kodunu yapıştırır, “Gelen kodu uygula” der ve oluşan yanıt kodunu A'ya yollar. A da bu yanıtı uygular. Bağlantı tamamlanınca mesajlaşabilirsiniz.</p>
+        <div class="steps"><strong>Bağlantı için iki kod gereklidir:</strong><ol><li><b>Android:</b> Davet oluştur → Kodu paylaş.</li><li><b>iPhone:</b> Davete katıl → Kodu yapıştır → Gelen kodu uygula.</li><li><b>iPhone:</b> Oluşan YANIT kodunu Kodu paylaş ile Android'e gönder.</li><li><b>Android:</b> Yanıtı yapıştır → Gelen kodu uygula.</li><li><b>İki cihaz:</b> “Bağlandı” yazısını görmeden mesaj göndermeyin.</li></ol></div><p class="hint"><b>Not:</b> iPhone Safari'deki Paylaş düğmesi uygulamanın değil tarayıcının alt/üst araç çubuğundadır. Bu sayfada “Kodu paylaş” düğmesi de var. Bağlantı kurulana kadar her iki uygulamayı ön planda tutun. Wi-Fi misafir ağı veya cihaz izolasyonu bağlantıyı engelleyebilir.</p>
       </section>
       <div class="person"><div class="avatar">A</div><div><strong>Aile sohbeti</strong><small>Deneysel bire bir görüşme</small></div><div class="online" id="onlineIndicator">○</div></div>
       <div class="messages" id="messages" aria-live="polite">
