@@ -11,3 +11,5 @@
 .pairing #copyCode{margin-top:7px}
 .pairing #applyCode{margin-top:8px}
 [hidden]{display:none!important}
+
+.steps{background:#0d192e;padding:12px;border-radius:10px;font-size:13px;line-height:1.55}.steps ol{margin:8px 0 0;padding-left:22px}.steps li{margin:7px 0}.pairing #shareCode{margin-top:7px}
