@@ -7,11 +7,11 @@ Public, standalone experimental browser client at **https://gokselkaptan.github.
 - Manual offer/answer pairing between two browser tabs/devices with WebRTC DataChannel.
 - Send/receive plain UTF-8 text over the browser's encrypted WebRTC transport **when a peer connection opens**.
 - Safari Add to Home Screen PWA shell, chat view, and VERDİ UI preview (real translation **not connected**).
-- No account signup, cloud database, relay server, paid plan, or persistent message storage.
+- No account signup, cloud database, TURN relay, paid plan, or persistent message storage. Uses third-party public STUN endpoints only for ICE discovery.
 
-## First two-phone test (same Wi-Fi)
+## First two-phone test (different internet networks, STUN experiment)
 
-1. Open the public HTTPS address on iPhone Safari and Android Chrome. Turn off cellular/VPN if either overrides local Wi-Fi; keep both browsers **in foreground**.
+1. Open the HTTPS address on iPhone Safari and Android Chrome, including on **different Wi-Fi or mobile data connections**. Keep both browsers in the foreground whenever possible; backgrounding may interrupt the session.
 2. Phone A selects **1 · Davet oluştur**. After its code appears, copy it and send it to Phone B through an **existing trusted messaging channel** (e.g. direct WhatsApp).
 3. Phone B selects **2 · Davete katıl**, pastes A's entire code into “Diğer telefondan gelen kod” and chooses **Gelen kodu uygula**.
 4. Phone B copies the **new answer code** and sends it back to Phone A.
@@ -22,7 +22,7 @@ A and B's long pairing codes can contain local/network addresses and ICE candida
 
 ### Technical limitations
 
-- ICE config is `iceServers: []`: **no STUN, TURN, or external signaling service**. Same Wi-Fi may work when local peer discovery is permitted; router isolation, mDNS filtering, certain mobile browser policies, and backgrounding may prevent connection. Different networks are not supported here.
+- ICE uses Google-hosted public STUN servers (`stun.l.google.com:19302` and `stun1.l.google.com:19302`) to attempt NAT traversal across different networks. These servers receive network metadata such as your public IP when contacted. There is **no TURN relay**. Carrier-grade NAT, symmetric NAT, router firewalls, blocked UDP, mobile browser sleep and network isolation may prevent connection. Never interpret accepting an SDP code as a successful connection; wait for **Bağlandı** on both devices.
 - The WebRTC transport uses DTLS, but there is no verified user identity, E2EE key verification, message delivery acknowledgement, receipt sync, persistence, offline delivery, push notifications, attachments, native BLE, or video/voice calls.
 - Exchanging codes requires a second channel; this is **not** the intended final UX.
 - VERDİ language selector is only a placeholder; **no translation is performed**.
@@ -34,7 +34,7 @@ In repository Settings → Pages, select `Deploy from a branch`, `main`, `/(root
 
 ## Costs
 
-The public GitHub Pages static site needs no Apple Developer Program subscription and no paid hosting account. We have not provisioned TURN or other billable services.
+The public GitHub Pages static site needs no Apple Developer Program subscription and no paid hosting account. We have not provisioned TURN or other billable services. Public STUN infrastructure is supplied by a third party without a service-level guarantee and can change.
 
 ## Next steps
 
