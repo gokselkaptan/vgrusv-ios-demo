@@ -20,7 +20,7 @@
       <div class="brand"><div class="logo">F</div><div><strong>Family Connect</strong><small>VgrusV · iPhone web demo</small></div></div>
       <span class="tag">DEMO</span>
     </header>
-    <section class="notice" role="status"><strong>Deneysel eşler arası sohbet</strong> · Aynı Wi-Fi üzerindeki Android ve iPhone tarayıcıları arasında WebRTC bağlantısı denenebilir. Bağlantı için iki cihazın da kod kopyalaması gerekir. Bluetooth, hesap, çevrimdışı teslimat ve görüntülü görüşme yoktur.</section>
+    <section class="notice" role="status"><strong>v0.4 · Deneysel internet üzerinden eşler arası sohbet</strong> · Farklı internet ağlarındaki Android ve iPhone tarayıcıları arasında ücretsiz STUN ile doğrudan WebRTC bağlantısı denenebilir. Bazı ağlarda TURN gerekeceği için bağlantı garanti değildir. Bağlantı için iki cihazın da kod kopyalaması gerekir. Bluetooth, hesap, çevrimdışı teslimat ve görüntülü görüşme yoktur.</section>
     <div class="tabs" role="tablist" aria-label="Demo bölümleri">
       <button class="tab active" id="chatTab" aria-selected="true">Mesajlar</button>
       <button class="tab" id="installTab" aria-selected="false">iPhone'a ekle</button>
@@ -28,7 +28,7 @@
     <section id="chatView">
       <section class="pairing" aria-labelledby="pairTitle">
         <h2 id="pairTitle">İki telefonu eşleştir <span class="tag">TEST</span></h2>
-        <p>Her iki cihazda bu adresi açın ve <strong>aynı Wi-Fi</strong> ağına bağlanın. Kodları WhatsApp gibi zaten güvendiğiniz bir kanaldan değiştirin. Kodlar yerel ağ bilgisi içerebilir; herkese açık paylaşmayın.</p>
+        <p>Her iki cihazda bu adresi açın. <strong>Aynı Wi-Fi gerekmez.</strong> Her cihaz kendi internet bağlantısını kullanabilir. Kodları WhatsApp gibi zaten güvendiğiniz bir kanaldan değiştirin. Kodlar yerel ağ bilgisi içerebilir; herkese açık paylaşmayın.</p>
         <div class="pairbuttons"><button id="hostButton" class="primary">1 · Davet oluştur</button><button id="guestButton" class="secondary">2 · Davete katıl</button><button id="disconnectButton" class="secondary">Bağlantıyı kes</button></div>
         <p id="connectionStatus" role="status" aria-live="polite">Bağlantı yok · yalnızca yerel taslak</p>
         <label for="outgoingCode">Telefonunuzdan gönderilecek eşleştirme kodu</label>
@@ -37,7 +37,7 @@
         <label for="incomingCode">Diğer telefondan gelen kod</label>
         <textarea id="incomingCode" rows="4" placeholder="Karşı telefonun gönderdiği uzun kodu buraya yapıştırın..."></textarea>
         <button id="applyCode" class="primary full">Gelen kodu uygula</button>
-        <div class="steps"><strong>Bağlantı için iki kod gereklidir:</strong><ol><li><b>Android:</b> Davet oluştur → Kodu paylaş.</li><li><b>iPhone:</b> Davete katıl → Kodu yapıştır → Gelen kodu uygula.</li><li><b>iPhone:</b> Oluşan YANIT kodunu Kodu paylaş ile Android'e gönder.</li><li><b>Android:</b> Yanıtı yapıştır → Gelen kodu uygula.</li><li><b>İki cihaz:</b> “Bağlandı” yazısını görmeden mesaj göndermeyin.</li></ol></div><p class="hint"><b>Not:</b> iPhone Safari'deki Paylaş düğmesi uygulamanın değil tarayıcının alt/üst araç çubuğundadır. Bu sayfada “Kodu paylaş” düğmesi de var. Bağlantı kurulana kadar her iki uygulamayı ön planda tutun. Wi-Fi misafir ağı veya cihaz izolasyonu bağlantıyı engelleyebilir.</p>
+        <div class="steps"><strong>Bağlantı için iki kod gereklidir:</strong><ol><li><b>Android:</b> Davet oluştur → Kodu paylaş.</li><li><b>iPhone:</b> Davete katıl → Kodu yapıştır → Gelen kodu uygula.</li><li><b>iPhone:</b> Oluşan YANIT kodunu Kodu paylaş ile Android'e gönder.</li><li><b>Android:</b> Yanıtı yapıştır → Gelen kodu uygula.</li><li><b>İki cihaz:</b> “Bağlandı” yazısını görmeden mesaj göndermeyin.</li></ol></div><p class="hint"><b>Not:</b> iPhone Safari'deki Paylaş düğmesi uygulamanın değil tarayıcının alt/üst araç çubuğundadır. Bu sayfada “Kodu paylaş” düğmesi de var. Bağlantı kurulana kadar her iki uygulamayı ön planda tutun. Telefonların farklı ağlarda olması mümkündür, fakat bazı operatörler, NAT türleri veya güvenlik duvarları ücretsiz STUN ile doğrudan bağlantıyı engelleyebilir. TURN sunucusu kullanılmıyor.</p>
       </section>
       <div class="person"><div class="avatar">A</div><div><strong>Aile sohbeti</strong><small>Deneysel bire bir görüşme</small></div><div class="online" id="onlineIndicator">○</div></div>
       <div class="messages" id="messages" aria-live="polite">
@@ -65,7 +65,7 @@
     <section id="installView" hidden>
       <div class="install"><h2>iPhone ana ekranına ekle</h2><p>Bu sayfayı <strong>Safari</strong> ile açın. Paylaş simgesine dokunun, <strong>Ana Ekrana Ekle</strong> seçeneğini seçin ve <strong>Ekle</strong> deyin.</p><p>Bu bir web uygulaması demosudur; App Store uygulaması veya gerçek Bluetooth istemcisi değildir.</p></div>
     </section>
-    <footer>Deneysel test · Mesajlar sunucuda saklanmaz. Kalıcı geçmiş, kimlik doğrulama ve teslim garantisi yoktur.</footer>
+    <footer>Ücretsiz STUN sunucusu bağlantı sırasında cihazınızın genel IP adresini görebilir. Deneysel test · Mesajlar sunucuda saklanmaz. Kalıcı geçmiş, kimlik doğrulama ve teslim garantisi yoktur.</footer>
   </main>
   <script src="./app.js" defer></script>
 </body>
