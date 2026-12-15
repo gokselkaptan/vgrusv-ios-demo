@@ -87,8 +87,8 @@ async function host(){
  resetPeer();role='host';createPeer();
  attachChannel(peer.createDataChannel('family-connect',{ordered:true}));
  await peer.setLocalDescription(await peer.createOffer());status('İnternet bağlantı adayları (STUN) hazırlanıyor...');
- await gather();byId('outgoingCode').value=code(peer.localDescription);fillOutgoing('offer','Davet');fillOutgoing('offer','Davet');
- status('Davet hazır. Kodu diğer telefona güvenli biçimde gönderin. Sonra yanıt kodunu bu telefona yapıştırın.');
+ await gather();byId('outgoingCode').value=code(peer.localDescription);fillOutgoing('offer','Davet');
+ status('Davet hazır. Emoji işaretli bağlantıyı paylaşın. Yanıt bağlantısını daha sonra bu açık sekmede Gelen kodu uygula alanına yapıştırın.');
 }
 function guest(){resetPeer();role='guest';createPeer();status('A telefonunun davet kodunu aşağıya yapıştırıp Gelen kodu uygula deyin.');}
 async function applyCode(){
@@ -104,7 +104,7 @@ async function applyCode(){
   await peer.setRemoteDescription(remote);
   await peer.setLocalDescription(await peer.createAnswer());status('Yanıt hazırlanıyor...');
   await gather();byId('outgoingCode').value=code(peer.localDescription);fillOutgoing('answer','Yanıt');
-  status('Yanıt hazır. Bu YANIT kodunu daveti oluşturan telefona gönderin; o telefonda Gelen kodu uygula yapılmalı.');startConnectionTimer();
+  status('Yanıt hazır. Emoji işaretli YANIT bağlantısını ilk telefona gönderin. İlk telefon açık oturumda bağlantıyı yapıştırıp Gelen kodu uygula demeli.');startConnectionTimer();
  }
 }
 async function run(button,fn){
