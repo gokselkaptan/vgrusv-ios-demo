@@ -15,6 +15,20 @@ function fillOutgoing(type,description){
  const url=createShareLink(type,longCode);
  byId('outgoingLink').value=url;
  byId('emojiBadge').textContent=emojiFor(longCode)+' · '+description;
+ updateShareReadiness();
+}
+function updateShareReadiness(){
+ const url=byId('outgoingLink').value;
+ const ready=url.startsWith(location.origin+location.pathname+'#fc=');
+ for(const id of ['copyLink','shareLink','selectLink'])byId(id).disabled=!ready;
+ byId('shareHelp').textContent=ready
+ ? '✅ '+(role==='guest'?'Yanıt':'Davet')+' bağlantısı hazır. Kopyala veya Paylaş ile karşı telefona iletin. iPhone paylaşım menüsü açılmazsa Metni seç düğmesini kullanın.'
+ : "Bağlantı henüz hazır değil. İlk telefonda Davet oluşturun; iPhone'da gelen daveti açın. Yanıt oluşmadan Paylaş düğmesi kullanılamaz.";
+}
+function selectOutgoing(){
+ const field=byId('outgoingLink');if(!field.value){status('Paylaşılacak bağlantı henüz üretilmedi.');return;}
+ field.removeAttribute('readonly');field.focus();field.select();field.setSelectionRange(0,field.value.length);field.setAttribute('readonly','readonly');
+ byId('shareHelp').textContent='Bağlantı seçildi. iPhone üzerinde Kopyala seçeneğini kullanarak özel WhatsApp mesajına yapıştırın.';
 }
 function extractCode(input){
  const text=input.trim();
@@ -38,7 +52,7 @@ function resetPeer(){
  if(channel){try{channel.close();}catch{}}
  if(peer){try{peer.close();}catch{}}
  peer=null;channel=null;role=null;
- byId('outgoingCode').value='';byId('incomingCode').value='';byId('outgoingLink').value='';byId('emojiBadge').textContent='🔐 Emoji işareti hazırlanmadı';
+ byId('outgoingCode').value='';byId('incomingCode').value='';byId('outgoingLink').value='';byId('emojiBadge').textContent='🔐 Emoji işareti hazırlanmadı';updateShareReadiness();
  byId('onlineIndicator').textContent='○';status('Bağlantı yok · yalnızca yerel taslak');
 }
 function attachChannel(ch){
@@ -142,19 +156,33 @@ byId('shareCode').addEventListener('click',async()=>{
 });
 async function shareOutgoing(){
  const url=byId('outgoingLink').value;
- if(!url){status('Önce davet veya yanıt bağlantısı oluşturun.');return;}
- if(navigator.share){
-  try{await navigator.share({title:'Family Connect · '+byId('emojiBadge').textContent,text:'Family Connect eşleştirme bağlantısı. Yalnızca beklediğiniz kişiye gönderin.',url});status('Bağlantı paylaşım menüsü açıldı. Karşı cihazda Safari/Chrome ile açın.');return;}
-  catch(e){if(e&&e.name==='AbortError')return;}
+ if(!url){byId('shareHelp').textContent='Önce gelen daveti açıp yanıtın hazırlanmasını bekleyin.';status('Paylaşılacak bağlantı hazır değil.');return;}
+ // Use plain text in the native share sheet; some iOS integrations reject long URLs as URL objects.
+ if(typeof navigator.share==='function'){
+  try{
+   await navigator.share({text:url});
+   byId('shareHelp').textContent='Paylaşım ekranı açıldı. Kod bağlantısını doğru kişiye gönderin.';
+   return;
+  }catch(e){
+   if(e&&e.name==='AbortError'){byId('shareHelp').textContent='Paylaşım iptal edildi. Kopyala veya Metni seç ile deneyebilirsiniz.';return;}
+   byId('shareHelp').textContent='Safari paylaşımı açılamadı. Kopyala veya Metni seç düğmesini deneyin.';
+  }
+ }else{
+  byId('shareHelp').textContent='Bu tarayıcı paylaşım menüsünü desteklemiyor. Kopyala veya Metni seç ile gönderin.';
  }
- try{await navigator.clipboard.writeText(url);status('Bağlantı kopyalandı; özel mesajla gönderin.');}
- catch{byId('outgoingLink').focus();byId('outgoingLink').select();status('Bağlantı seçildi; elle kopyalayın.');}
+ try{await navigator.clipboard.writeText(url);byId('shareHelp').textContent='✅ Bağlantı panoya kopyalandı. WhatsApp mesajına yapıştırın.';}
+ catch{selectOutgoing();}
 }
 byId('copyLink').addEventListener('click',async()=>{
- const url=byId('outgoingLink').value;if(!url){status('Önce bağlantı oluşturun.');return;}
- try{await navigator.clipboard.writeText(url);status('Emoji işaretli bağlantı kopyalandı.');}
- catch{byId('outgoingLink').focus();byId('outgoingLink').select();status('Bağlantı seçildi; elle kopyalayın.');}
+ const url=byId('outgoingLink').value;
+ if(!url){byId('shareHelp').textContent='Henüz bağlantı üretilmedi.';return;}
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error('Panoya kopyalama desteklenmiyor');
+  await navigator.clipboard.writeText(url);
+  byId('shareHelp').textContent='✅ Bağlantı kopyalandı. WhatsApp mesajına yapıştırın.';
+ }catch{selectOutgoing();}
 });
+byId('selectLink').addEventListener('click',selectOutgoing);
 byId('shareLink').addEventListener('click',shareOutgoing);
 async function importInvitationFromUrl(){
  const raw=location.hash;
@@ -166,7 +194,7 @@ async function importInvitationFromUrl(){
  guest();byId('incomingCode').value=parsed.code;
  await applyCode();status('Davet açıldı ve uygulandı. Oluşan YANIT bağlantısını ilk telefona geri paylaşın.');
 }
-window.addEventListener('load',()=>{run(byId('applyCode'),importInvitationFromUrl);});
+window.addEventListener('load',()=>{updateShareReadiness();run(byId('applyCode'),importInvitationFromUrl);});
 byId('verdiButton').addEventListener('click',()=>{
  panel.hidden=!panel.hidden;byId('verdiButton').setAttribute('aria-expanded',String(!panel.hidden));
 });
