@@ -3,6 +3,26 @@
 const byId=id=>document.getElementById(id);
 const messages=byId('messages'),draft=byId('draft'),panel=byId('verdiPanel');
 let peer=null,channel=null,role=null,connectTimer=null;
+const EMOJI=['🚀','🐬','🌈','🦋','🍀','🐳','🌻','⭐','🐢','🍋','🎈','🪐','🐙','🌙','🦊','🍎'];
+function emojiFor(value){
+ let hash=2166136261;
+ for(let i=0;i<value.length;i++){hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0;}
+ return Array.from({length:4},()=>{const v=EMOJI[hash&15];hash=(hash>>>4)^(Math.imul(hash,2654435761)>>>0);return v;}).join(' ');
+}
+function createShareLink(type,longCode){return location.origin+location.pathname+'#fc='+type+'.'+longCode;}
+function fillOutgoing(type,description){
+ const longCode=byId('outgoingCode').value;
+ const url=createShareLink(type,longCode);
+ byId('outgoingLink').value=url;
+ byId('emojiBadge').textContent=emojiFor(longCode)+' · '+description;
+}
+function extractCode(input){
+ const text=input.trim();
+ const match=text.match(/(?:#fc=|^fc=)(offer|answer)\.([A-Za-z0-9+/=]+)/);
+ if(match)return {kind:match[1],code:match[2]};
+ if(/^eyJ[A-Za-z0-9+/=\s]+$/.test(text))return {kind:null,code:text};
+ throw Error('Geçerli Family Connect bağlantısı veya eski uzun kod bulunamadı.');
+}
 const STUN_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
 function status(message){byId('connectionStatus').textContent=message;}
 function connected(){return channel&&channel.readyState==='open';}
@@ -18,7 +38,7 @@ function resetPeer(){
  if(channel){try{channel.close();}catch{}}
  if(peer){try{peer.close();}catch{}}
  peer=null;channel=null;role=null;
- byId('outgoingCode').value='';byId('incomingCode').value='';
+ byId('outgoingCode').value='';byId('incomingCode').value='';byId('outgoingLink').value='';byId('emojiBadge').textContent='🔐 Emoji işareti hazırlanmadı';
  byId('onlineIndicator').textContent='○';status('Bağlantı yok · yalnızca yerel taslak');
 }
 function attachChannel(ch){
@@ -67,13 +87,15 @@ async function host(){
  resetPeer();role='host';createPeer();
  attachChannel(peer.createDataChannel('family-connect',{ordered:true}));
  await peer.setLocalDescription(await peer.createOffer());status('İnternet bağlantı adayları (STUN) hazırlanıyor...');
- await gather();byId('outgoingCode').value=code(peer.localDescription);
+ await gather();byId('outgoingCode').value=code(peer.localDescription);fillOutgoing('offer','Davet');fillOutgoing('offer','Davet');
  status('Davet hazır. Kodu diğer telefona güvenli biçimde gönderin. Sonra yanıt kodunu bu telefona yapıştırın.');
 }
 function guest(){resetPeer();role='guest';createPeer();status('A telefonunun davet kodunu aşağıya yapıştırıp Gelen kodu uygula deyin.');}
 async function applyCode(){
  if(!peer)throw Error('Önce Davet oluştur veya Davete katıl seçin.');
- const remote=decode(byId('incomingCode').value);
+ const parsed=extractCode(byId('incomingCode').value);
+ if(parsed.kind&&((role==='host'&&parsed.kind!=='answer')||(role==='guest'&&parsed.kind!=='offer')))throw Error('Bu bağlantı yanlış aşamaya ait. Davet ve yanıt bağlantılarını karıştırmayın.');
+ const remote=decode(parsed.code);
  if(role==='host'){
   if(remote.type!=='answer'||peer.signalingState!=='have-local-offer')throw Error('Bu aşamada yalnızca karşı telefonun yanıt kodu kabul edilir.');
   await peer.setRemoteDescription(remote);status('Yanıt uygulandı · farklı ağlar arasında doğrudan bağlantı deneniyor...');startConnectionTimer();
@@ -81,7 +103,7 @@ async function applyCode(){
   if(remote.type!=='offer'||peer.signalingState!=='stable')throw Error('Bu aşamada bir davet kodu gerekir.');
   await peer.setRemoteDescription(remote);
   await peer.setLocalDescription(await peer.createAnswer());status('Yanıt hazırlanıyor...');
-  await gather();byId('outgoingCode').value=code(peer.localDescription);
+  await gather();byId('outgoingCode').value=code(peer.localDescription);fillOutgoing('answer','Yanıt');
   status('Yanıt hazır. Bu YANIT kodunu daveti oluşturan telefona gönderin; o telefonda Gelen kodu uygula yapılmalı.');startConnectionTimer();
  }
 }
@@ -118,6 +140,33 @@ byId('shareCode').addEventListener('click',async()=>{
   catch{byId('outgoingCode').focus();byId('outgoingCode').select();status('Kod seçildi, elle kopyalayıp paylaşın.');}
  }
 });
+async function shareOutgoing(){
+ const url=byId('outgoingLink').value;
+ if(!url){status('Önce davet veya yanıt bağlantısı oluşturun.');return;}
+ if(navigator.share){
+  try{await navigator.share({title:'Family Connect · '+byId('emojiBadge').textContent,text:'Family Connect eşleştirme bağlantısı. Yalnızca beklediğiniz kişiye gönderin.',url});status('Bağlantı paylaşım menüsü açıldı. Karşı cihazda Safari/Chrome ile açın.');return;}
+  catch(e){if(e&&e.name==='AbortError')return;}
+ }
+ try{await navigator.clipboard.writeText(url);status('Bağlantı kopyalandı; özel mesajla gönderin.');}
+ catch{byId('outgoingLink').focus();byId('outgoingLink').select();status('Bağlantı seçildi; elle kopyalayın.');}
+}
+byId('copyLink').addEventListener('click',async()=>{
+ const url=byId('outgoingLink').value;if(!url){status('Önce bağlantı oluşturun.');return;}
+ try{await navigator.clipboard.writeText(url);status('Emoji işaretli bağlantı kopyalandı.');}
+ catch{byId('outgoingLink').focus();byId('outgoingLink').select();status('Bağlantı seçildi; elle kopyalayın.');}
+});
+byId('shareLink').addEventListener('click',shareOutgoing);
+async function importInvitationFromUrl(){
+ const raw=location.hash;
+ if(!raw.startsWith('#fc='))return;
+ // Strip fragment immediately so copying browser URL does not accidentally expose pairing details.
+ history.replaceState(null,'',location.pathname+location.search);
+ const parsed=extractCode(raw);
+ if(parsed.kind!=='offer'){status('Bu bir YANIT bağlantısı. İlk daveti oluşturan açık sekmeye dönüp Gelen kodu uygula alanına yapıştırın.');return;}
+ guest();byId('incomingCode').value=parsed.code;
+ await applyCode();status('Davet açıldı ve uygulandı. Oluşan YANIT bağlantısını ilk telefona geri paylaşın.');
+}
+window.addEventListener('load',()=>{run(byId('applyCode'),importInvitationFromUrl);});
 byId('verdiButton').addEventListener('click',()=>{
  panel.hidden=!panel.hidden;byId('verdiButton').setAttribute('aria-expanded',String(!panel.hidden));
 });
