@@ -1,4 +1,4 @@
-# Family Connect — VgrusV iPhone/Android WebRTC Test
+# Family Connect — VgrusV iPhone/Android WebRTC Test (v0.7)
 
 Public, standalone experimental browser client at **https://gokselkaptan.github.io/vgrusv-ios-demo/**, separate from the private VgrusV repository.
 
@@ -8,6 +8,10 @@ Public, standalone experimental browser client at **https://gokselkaptan.github.
 - Send/receive plain UTF-8 text over the browser's encrypted WebRTC transport **when a peer connection opens**.
 - Safari Add to Home Screen PWA shell, chat view, and VERDİ UI preview (real translation **not connected**).
 - No account signup, cloud database, TURN relay, paid plan, or persistent message storage. Uses third-party public STUN endpoints only for ICE discovery.
+
+## v0.7 — app refresh and clipboard recovery
+
+The web UI now has a **Güncellemeleri kontrol et** button that rechecks the service worker and loads the latest version. This refresh resets any active unsaved WebRTC pairing (with confirmation). The Android original inviter can use **Panodan yanıtı al** after copying the iPhone answer link; when clipboard permission is unavailable, paste into the text field manually. The app shell cache key is v7, avoiding reliance on stale v6 assets. If the hosting site itself returns 404, GitHub Pages settings and deployment must still be checked; UI-level recovery cannot guarantee public hosting availability.
 
 ## v0.5 — emoji-labeled invite links (no additional server)
 
