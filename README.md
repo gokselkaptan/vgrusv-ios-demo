@@ -9,6 +9,20 @@ Public, standalone experimental browser client at **https://gokselkaptan.github.
 - Safari Add to Home Screen PWA shell, chat view, and VERDİ UI preview (real translation **not connected**).
 - No account signup, cloud database, TURN relay, paid plan, or persistent message storage. Uses third-party public STUN endpoints only for ICE discovery.
 
+## v0.5 — emoji-labeled invite links (no additional server)
+
+The older base64 WebRTC SDP pairing codes are still available in an expandable legacy section. The new interface packages those *same full codes* into a **long HTTPS URL fragment** (`#fc=offer...` or `#fc=answer...`) and shows a four-emoji visual label. The emoji label is just a compact **non-authenticating identifier**, not the signaling data, a cryptographic verification code, or a secret.
+
+1. Android creates an offer and shares the **invite link** privately.
+2. iPhone opens the invitation in Safari; the browser imports the offer automatically and produces an **answer link**.
+3. iPhone sends that answer link privately to Android.
+4. Android returns to its **original, still-open session**, pastes the answer URL into the incoming-code field, and taps **Gelen kodu uygula**.
+5. The devices can exchange live messages only if WebRTC reports **Bağlandı**.
+
+Opening the answer URL in a *fresh* tab does **not** restore the original Android offer. The app deliberately keeps no cloud room or server-side code store. Links may be long and some messaging clients may truncate them; use the fallback full-code flow when required. Share links only with the intended peer. URL fragments aren't transmitted in ordinary HTTP requests to GitHub Pages but the messaging provider and recipient can see the full shared URL, including SDP/ICE network information. Links are ephemeral session material and must not be posted publicly.
+
+A genuinely **short** 4-emoji room code that resolves automatically across the internet would require a signaling/lookup service and identity/security design. It is not implemented here.
+
 ## First two-phone test (different internet networks, STUN experiment)
 
 1. Open the HTTPS address on iPhone Safari and Android Chrome, including on **different Wi-Fi or mobile data connections**. Keep both browsers in the foreground whenever possible; backgrounding may interrupt the session.
