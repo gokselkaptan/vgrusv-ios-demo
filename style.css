@@ -13,3 +13,5 @@
 [hidden]{display:none!important}
 
 .steps{background:#0d192e;padding:12px;border-radius:10px;font-size:13px;line-height:1.55}.steps ol{margin:8px 0 0;padding-left:22px}.steps li{margin:7px 0}.pairing #shareCode{margin-top:7px}
+
+.emoji-pair{background:#203957;border:1px solid #6187b6;border-radius:12px;padding:12px;margin:12px 0}.emoji-pair strong{display:block;font-size:21px;letter-spacing:1px;line-height:1.55}.emoji-pair small{display:block;color:#abc2e5;font-size:11px;line-height:1.45;margin-top:3px}.pairing details{margin:12px 0;padding:9px;border:1px solid #405577;border-radius:9px}.pairing summary{cursor:pointer;color:#aecaf4;font-size:12px}.pairing #outgoingLink{font-size:12px;min-height:80px}
