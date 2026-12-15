@@ -20,7 +20,7 @@
       <div class="brand"><div class="logo">F</div><div><strong>Family Connect</strong><small>VgrusV · iPhone web demo</small></div></div>
       <span class="tag">DEMO</span>
     </header>
-    <section class="notice" role="status"><strong>v0.4 · Deneysel internet üzerinden eşler arası sohbet</strong> · Farklı internet ağlarındaki Android ve iPhone tarayıcıları arasında ücretsiz STUN ile doğrudan WebRTC bağlantısı denenebilir. Bazı ağlarda TURN gerekeceği için bağlantı garanti değildir. Bağlantı için iki cihazın da kod kopyalaması gerekir. Bluetooth, hesap, çevrimdışı teslimat ve görüntülü görüşme yoktur.</section>
+    <section class="notice" role="status"><strong>v0.5 · Emoji işaretli davet bağlantılarıyla deneysel sohbet</strong> · Farklı internet ağlarındaki Android ve iPhone tarayıcıları arasında ücretsiz STUN ile doğrudan WebRTC bağlantısı denenebilir. Bazı ağlarda TURN gerekeceği için bağlantı garanti değildir. Davet bağlantısı karşı cihazda açılarak uzun kodu otomatik uygulanabilir; yanıt bağlantısı ilk cihazdaki açık oturuma yapıştırılır. Bluetooth, hesap, çevrimdışı teslimat ve görüntülü görüşme yoktur.</section>
     <div class="tabs" role="tablist" aria-label="Demo bölümleri">
       <button class="tab active" id="chatTab" aria-selected="true">Mesajlar</button>
       <button class="tab" id="installTab" aria-selected="false">iPhone'a ekle</button>
@@ -31,13 +31,17 @@
         <p>Her iki cihazda bu adresi açın. <strong>Aynı Wi-Fi gerekmez.</strong> Her cihaz kendi internet bağlantısını kullanabilir. Kodları WhatsApp gibi zaten güvendiğiniz bir kanaldan değiştirin. Kodlar yerel ağ bilgisi içerebilir; herkese açık paylaşmayın.</p>
         <div class="pairbuttons"><button id="hostButton" class="primary">1 · Davet oluştur</button><button id="guestButton" class="secondary">2 · Davete katıl</button><button id="disconnectButton" class="secondary">Bağlantıyı kes</button></div>
         <p id="connectionStatus" role="status" aria-live="polite">Bağlantı yok · yalnızca yerel taslak</p>
-        <label for="outgoingCode">Telefonunuzdan gönderilecek eşleştirme kodu</label>
+        <div class="emoji-pair"><strong id="emojiBadge">🔐 Emoji işareti hazırlanmadı</strong><small>Bu emojiler yalnızca daveti ayırt etmek içindir; güvenlik veya kimlik doğrulama sağlamaz.</small></div>
+        <label for="outgoingLink">Paylaşılacak davet / yanıt bağlantısı</label>
+        <textarea id="outgoingLink" rows="3" readonly placeholder="Davet oluştur veya davete katıl..."></textarea>
+        <div class="pairbuttons"><button id="copyLink" class="secondary">Bağlantıyı kopyala</button><button id="shareLink" class="primary">Bağlantıyı paylaş</button></div>
+        <details><summary>Eski uzun kod yöntemi (yedek)</summary><label for="outgoingCode">Uzun eşleştirme kodu</label>
         <textarea id="outgoingCode" rows="4" readonly placeholder="Önce davet oluştur veya davete katıl..."></textarea>
-        <div class="pairbuttons"><button id="copyCode" class="secondary">Kodu kopyala</button><button id="shareCode" class="primary">Kodu paylaş</button></div>
-        <label for="incomingCode">Diğer telefondan gelen kod</label>
-        <textarea id="incomingCode" rows="4" placeholder="Karşı telefonun gönderdiği uzun kodu buraya yapıştırın..."></textarea>
+        <div class="pairbuttons"><button id="copyCode" class="secondary">Kodu kopyala</button><button id="shareCode" class="primary">Kodu paylaş</button></div></details>
+        <label for="incomingCode">Diğer telefondan gelen yanıt bağlantısı veya kod</label>
+        <textarea id="incomingCode" rows="4" placeholder="Karşı telefonun gönderdiği yanıt bağlantısını veya uzun kodu buraya yapıştırın..."></textarea>
         <button id="applyCode" class="primary full">Gelen kodu uygula</button>
-        <div class="steps"><strong>Bağlantı için iki kod gereklidir:</strong><ol><li><b>Android:</b> Davet oluştur → Kodu paylaş.</li><li><b>iPhone:</b> Davete katıl → Kodu yapıştır → Gelen kodu uygula.</li><li><b>iPhone:</b> Oluşan YANIT kodunu Kodu paylaş ile Android'e gönder.</li><li><b>Android:</b> Yanıtı yapıştır → Gelen kodu uygula.</li><li><b>İki cihaz:</b> “Bağlandı” yazısını görmeden mesaj göndermeyin.</li></ol></div><p class="hint"><b>Not:</b> iPhone Safari'deki Paylaş düğmesi uygulamanın değil tarayıcının alt/üst araç çubuğundadır. Bu sayfada “Kodu paylaş” düğmesi de var. Bağlantı kurulana kadar her iki uygulamayı ön planda tutun. Telefonların farklı ağlarda olması mümkündür, fakat bazı operatörler, NAT türleri veya güvenlik duvarları ücretsiz STUN ile doğrudan bağlantıyı engelleyebilir. TURN sunucusu kullanılmıyor.</p>
+        <div class="steps"><strong>Emoji işaretli bağlantılarla eşleştirme:</strong><ol><li><b>Android:</b> Davet oluştur → Bağlantıyı paylaş.</li><li><b>iPhone:</b> Gelen davet bağlantısını Safari'de aç. Davet otomatik uygulanır ve bir yanıt bağlantısı oluşur.</li><li><b>iPhone:</b> Yanıt bağlantısını Android'e geri paylaş.</li><li><b>Android:</b> Family Connect'in ilk açık sekmesine dön, yanıt bağlantısını alana yapıştır → Gelen kodu uygula.</li><li><b>İki cihaz:</b> “Bağlandı” görülünce mesajlaşmayı dene.</li></ol><p>🔐 Emoji dizisi eşleştirme bilgilerini taşımaz; uzun teknik bilgiler bağlantının içindedir.</p></div><p class="hint"><b>Not:</b> iPhone Safari'deki Paylaş düğmesi uygulamanın değil tarayıcının alt/üst araç çubuğundadır. Bu sayfada “Bağlantıyı paylaş” düğmesi de var. Bağlantı kurulana kadar her iki uygulamayı ön planda tutun. Telefonların farklı ağlarda olması mümkündür, fakat bazı operatörler, NAT türleri veya güvenlik duvarları ücretsiz STUN ile doğrudan bağlantıyı engelleyebilir. TURN sunucusu kullanılmıyor.</p>
       </section>
       <div class="person"><div class="avatar">A</div><div><strong>Aile sohbeti</strong><small>Deneysel bire bir görüşme</small></div><div class="online" id="onlineIndicator">○</div></div>
       <div class="messages" id="messages" aria-live="polite">
