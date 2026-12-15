@@ -138,6 +138,29 @@ byId('hostButton').addEventListener('click',()=>run(byId('hostButton'),host));
 byId('guestButton').addEventListener('click',()=>run(byId('guestButton'),guest));
 byId('applyCode').addEventListener('click',()=>run(byId('applyCode'),applyCode));
 byId('disconnectButton').addEventListener('click',resetPeer);
+byId('pasteReply').addEventListener('click',async()=>{
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.readText)throw Error('Pano okuma izni yok');
+  const value=await navigator.clipboard.readText();
+  if(!value||value.length>50000)throw Error('Geçerli kısa bir eşleştirme kodu bulunamadı');
+  extractCode(value);
+  byId('incomingCode').value=value;
+  status('Yanıt bağlantısı panodan alındı. Şimdi Gelen kodu uygula düğmesine basın.');
+ }catch(e){status('Pano otomatik okunamadı. WhatsApp\'tan gelen yanıtı elle kopyalayıp alana yapıştırın.');}
+});
+byId('refreshPage').addEventListener('click',async()=>{
+ if(peer&&peer.signalingState!=='closed'&&role){
+  const confirmed=window.confirm('Sayfayı yenilemek mevcut eşleştirmeyi sıfırlar. Yenilemek istiyor musunuz?');
+  if(!confirmed)return;
+ }
+ status('Yeni sürüm kontrol ediliyor...');
+ try{
+  if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}
+ }catch{}
+ const url=new URL(location.href);
+ url.searchParams.set('v','0.7');
+ location.assign(url.href);
+});
 byId('copyCode').addEventListener('click',async()=>{
  const value=byId('outgoingCode').value;if(!value){status('Önce kod oluşturun.');return;}
  try{await navigator.clipboard.writeText(value);status('Kod kopyalandı. Güvendiğiniz kanaldan karşı telefona gönderin.');}
