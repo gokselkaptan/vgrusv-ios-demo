@@ -26,7 +26,7 @@
 <label for="invite">Diğer telefona gönderilecek davet bağlantısı</label>
 <textarea id="invite" readonly rows="3"></textarea>
 <div class="buttons"><button id="copyInvite">Bağlantıyı kopyala</button><button id="shareInvite">WhatsApp'ta paylaş</button><button id="selectInvite">Metni seç</button></div>
-<p class="sub">Davet bağlantısını yalnızca tanıdığınız kişiye özel gönderin. Bağlantıyı bilen herkes bu test odasına katılabilir. Genel IP ve oda bilgisi aracı sunucu tarafından görülebilir.</p>
+<p class="sub">Davet bağlantısını yalnızca tanıdığınız kişiye özel gönderin. Davet bağlantısına erişen herkes şifreleme anahtarına sahip olur; cihaz onayı bunu geri alamaz. Genel IP ve oda bilgisi aracı sunucu tarafından görülebilir.</p>
 <div class="buttons"><button id="clearHistory" class="quiet">Bu cihazdaki geçmişi sil</button><button id="exitRoom" class="quiet">Odadan çık</button></div>
 </div>
 <section class="chat">
@@ -38,7 +38,7 @@
  <h2>VERDİ · Çeviri denemesi</h2>
  <p class="sub">Otomatik VERDİ servisi henüz bağlı değil. Tarayıcınız destekliyorsa cihaz üzerinde çeviriyi deneyebilirsiniz; iPhone Safari'de desteklenmeyebilir.</p>
  <div class="buttons"><label>Kaynak dil<select id="sourceLang"><option value="tr">Türkçe</option><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label><label>Hedef dil<select id="targetLang"><option value="es">Español</option><option value="tr">Türkçe</option><option value="en">English</option><option value="fr">Français</option></select></label></div>
- <button id="translateDraft">Yazdığım mesajı yerel olarak çevir</button>
+ <div class="buttons"><button id="translateDraft">Yazdığım mesajı yerel olarak çevir</button><button id="applyTranslation" disabled>Çeviriyi mesaja uygula</button><button id="externalTranslation">Harici çeviri (izinli)</button></div>
  <p id="translationResult" class="sub" aria-live="polite">Çeviri henüz denenmedi.</p>
  <h2>Sesli / görüntülü görüşme (harici hizmet)</h2>
  <p class="sub">Görüşme üçüncü taraf Jitsi Meet sayfasında açılır; Family Connect'in kendi görüşme altyapısı değildir. Odayı başlatmak için Jitsi giriş isteyebilir. Görüşme verilerini Jitsi işleyebilir.</p>
