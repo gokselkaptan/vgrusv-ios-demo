@@ -89,6 +89,7 @@ async function enter(raw){
  const url=new URL(location.href);url.hash='room='+raw;
  history.replaceState(null,'',url.pathname+url.search+url.hash);
  el('invite').value=url.href;
+ el('roomName').value=el('nickname').value.trim();
  el('setup').hidden=true;el('room').hidden=false;
  active=true;const generation=++roomGeneration;state('Oda açıldı, sunucuya bağlanılıyor...');openBroker(generation);
 }
@@ -110,7 +111,7 @@ async function receive(json){
 async function send(){
  const text=el('draft').value.trim();
  if(!text||!subscribed||!socket||socket.readyState!==1){state('Mesaj gönderilemedi · sunucuya bağlı değilsiniz.');return;}
- const name=(el('nickname').value.trim()||'Misafir').slice(0,30);
+ const name=(el('roomName').value.trim()||'Misafir').slice(0,30);
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const data=enc.encode(JSON.stringify({name,text}));
  const ciphertext=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(topic)},roomKey,data));
