@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a30"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Connect Test">
+<title>Family Connect · İnternet Mesajlaşma Testi</title>
+<link rel="stylesheet" href="./relay.css">
+</head>
+<body><main class="app">
+<header><div class="logo">F</div><div><strong>Family Connect</strong><small>Android ↔ iPhone · İnternet mesajlaşma denemesi</small></div><span class="version">BETA 0.9</span></header>
+<div class="warning"><strong>Test sürümü, gerçek aile mesajlaşması değil.</strong> Herkese açık ve garantisiz test altyapısı kullanılır. İçerik tarayıcıda AES-GCM ile şifrelenir ancak kullanıcı kimliği doğrulanmaz. <b>Gizli bilgi, parola veya kişisel belge göndermeyin.</b> Her iki telefonda uygulama açık olmalıdır.</div>
+<section class="setup" id="setup">
+<h1>Basit bağlantı testi</h1>
+<p>Bu sürümde uzun kod alışverişi, aynı Wi-Fi veya STUN/TURN eşleştirmesi yok. Bir cihaz oda oluşturur; diğer cihaz özel bağlantıyı açar.</p>
+<label for="nickname">Sohbette görünecek adınız (yalnızca test)</label>
+<input id="nickname" maxlength="30" placeholder="Örn. Goksel">
+<button class="primary" id="createRoom">Yeni test odası oluştur</button>
+<p class="sub">Işıl'dan gelen özel daveti açtıysanız oda otomatik bağlanır.</p>
+</section>
+<section id="room" hidden>
+<div class="roomtools">
+<h2>Bağlantı</h2><div id="connection" role="status" aria-live="polite">Oda hazırlanıyor...</div>
+<label for="invite">Diğer telefona gönderilecek davet bağlantısı</label>
+<textarea id="invite" readonly rows="3"></textarea>
+<div class="buttons"><button id="copyInvite">Bağlantıyı kopyala</button><button id="shareInvite">WhatsApp'ta paylaş</button><button id="selectInvite">Metni seç</button></div>
+<p class="sub">Davet bağlantısını yalnızca tanıdığınız kişiye özel gönderin. Bağlantıyı bilen herkes bu test odasına katılabilir. Genel IP ve oda bilgisi aracı sunucu tarafından görülebilir.</p>
+<button id="exitRoom" class="quiet">Bu odadan çık</button>
+</div>
+<section class="chat">
+<h2>Test sohbeti</h2><div class="messages" id="messages" aria-live="polite">
+<div class="bubble info">İlk bağlantı kurulduğunda bir test mesajı gönderin. Eski mesajlar ve çevrimdışı teslimat bu sürümde yoktur.</div></div>
+<div class="send"><textarea id="draft" maxlength="600" rows="2" placeholder="Merhaba, mesajım geliyor mu?" aria-label="Test mesajı"></textarea><button id="send" class="primary" disabled>Gönder</button></div>
+</section>
+</section>
+<details><summary>Testin sınırları ve güvenlik</summary><p>Şifreli mesajlar geçici, herkese açık bir MQTT test sunucusu üzerinden taşınır. Sunucu mesajların şifreli hâlini, IP adreslerini ve oda konusunu görebilir. Bu demo uygulama düzeyinde kimlik doğrulama, güvenilir teslimat, mesaj geçmişi, gerçek uçtan uca güvenlik denetimi, push bildirimi, görüntülü görüşme veya otomatik tercüme sağlamaz. Ağ bağlantısı giderse yeniden bağlanmayı dener. Sunucunun çalışma garantisi yoktur.</p></details>
+<footer><a href="./index.html">Önceki WebRTC prototipine dön</a> · Ücretsiz test · Apple üyeliği yok</footer>
+</main><script src="./relay.js" defer></script></body></html>
