@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a30"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Family Connect Test">
+<title>Family Connect · Aile Sohbeti v1.0 Alfa</title>
+<link rel="stylesheet" href="./relay.css">
+</head>
+<body><main class="app">
+<header><div class="logo">F</div><div><strong>Family Connect</strong><small>Android ↔ iPhone · İnternet mesajlaşma denemesi</small></div><span class="version">ALFA 1.0</span></header>
+<div class="warning"><strong>v1.0 ALFA — özel aile kullanımı için henüz hazır değil.</strong> Mesajlar cihazda şifrelenerek herkese açık MQTT <em>test</em> sunucusu üzerinden iletilir. Bu sunucu güvenilir teslim veya gizlilik garantisi sunmaz. Kullanıcı kimliği cihaz anahtarı ile imzalanır fakat kimlikleri karşılıklı <b>onaylamanız gerekir.</b> Gerçek ad/telefon doğrulaması ve hesap kurtarma yoktur. <b>Hassas bilgi göndermeyin.</b></div>
+<section class="setup" id="setup">
+<h1>Aile sohbeti · v1.0 alfa</h1>
+<p>Özel davet bağlantısıyla katılın. Yeni cihazları ayrı ayrı onaylayın. Mesajlar bu cihazda şifrelenmiş olarak saklanır; farklı cihazlara geçmiş otomatik taşınmaz.</p>
+<label for="nickname">Bu cihazın görünen adı</label>
+<input id="nickname" maxlength="30" placeholder="Örn. Goksel">
+<button class="primary" id="createRoom">Yeni test odası oluştur</button>
+<p class="sub">Işıl'dan gelen özel daveti açtıysanız oda otomatik bağlanır.</p>
+</section>
+<section id="room" hidden>
+<div class="roomtools">
+<h2>Bağlantı</h2><label for="roomName">Sohbet adınız</label><input id="roomName" maxlength="30" placeholder="Örn. Işıl"><div id="connection" role="status" aria-live="polite">Oda hazırlanıyor...</div>
+<div id="deviceIdentity" class="sub">Cihaz kimliği hazırlanıyor...</div>
+<div id="memberPanel" class="members"><strong>Aile cihazları</strong><p class="sub">Tanımadığınız cihazı onaylamayın. Parmak izlerini yüz yüze / güvenilir başka bir kanaldan karşılaştırın.</p><div id="members"></div></div>
+<label for="invite">Diğer telefona gönderilecek davet bağlantısı</label>
+<textarea id="invite" readonly rows="3"></textarea>
+<div class="buttons"><button id="copyInvite">Bağlantıyı kopyala</button><button id="shareInvite">WhatsApp'ta paylaş</button><button id="selectInvite">Metni seç</button></div>
+<p class="sub">Davet bağlantısını yalnızca tanıdığınız kişiye özel gönderin. Bağlantıyı bilen herkes bu test odasına katılabilir. Genel IP ve oda bilgisi aracı sunucu tarafından görülebilir.</p>
+<div class="buttons"><button id="clearHistory" class="quiet">Bu cihazdaki geçmişi sil</button><button id="exitRoom" class="quiet">Odadan çık</button></div>
+</div>
+<section class="chat">
+<h2>Aile sohbeti</h2><div class="messages" id="messages" aria-live="polite">
+<div class="bubble info">Birbirinizi onayladıktan sonra mesaj gönderin. Bu cihazda saklanan şifreli sohbet geçmişi yüklenir; çevrimdışı teslimat yoktur.</div></div>
+<div class="send"><textarea id="draft" maxlength="600" rows="2" placeholder="Merhaba, mesajım geliyor mu?" aria-label="Test mesajı"></textarea><button id="send" class="primary" disabled>Gönder</button></div>
+</section>
+<section class="extras">
+ <h2>VERDİ · Çeviri denemesi</h2>
+ <p class="sub">Otomatik VERDİ servisi henüz bağlı değil. Tarayıcınız destekliyorsa cihaz üzerinde çeviriyi deneyebilirsiniz; iPhone Safari'de desteklenmeyebilir.</p>
+ <div class="buttons"><label>Kaynak dil<select id="sourceLang"><option value="tr">Türkçe</option><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label><label>Hedef dil<select id="targetLang"><option value="es">Español</option><option value="tr">Türkçe</option><option value="en">English</option><option value="fr">Français</option></select></label></div>
+ <button id="translateDraft">Yazdığım mesajı yerel olarak çevir</button>
+ <p id="translationResult" class="sub" aria-live="polite">Çeviri henüz denenmedi.</p>
+ <h2>Sesli / görüntülü görüşme (harici hizmet)</h2>
+ <p class="sub">Görüşme üçüncü taraf Jitsi Meet sayfasında açılır; Family Connect'in kendi görüşme altyapısı değildir. Odayı başlatmak için Jitsi giriş isteyebilir. Görüşme verilerini Jitsi işleyebilir.</p>
+ <div class="buttons"><button id="voiceCall">Sesli görüşmeyi aç</button><button id="videoCall">Görüntülü görüşmeyi aç</button><button id="copyCall">Görüşme bağlantısını kopyala</button></div>
+</section>
+</section>
+<details><summary>Önemli güvenlik ve işlev sınırları</summary><p>Aile kimliği gerçek bir sunucu hesabı değil, bu tarayıcıda oluşturulan bir cihaz imza anahtarıdır. İlk kez karşılaştığınız her cihazı manuel onaylayın; bu işlem kişiye ait kimlik belgesi / telefon doğrulaması sağlamaz. Anahtar kaybedilirse cihaz yeni üye olarak görünür. Özel oda davet bağlantısını ele geçiren herkes teknik olarak aynı broker konusuna katılabilir; onay mekanizmasını atlatamasa dahi trafik metadatasını görebilir. Mesajlar cihazda AES-GCM ile şifreli tutulur; bağlantı anahtarı adres çubuğundaki özel linktedir. Ortak test brokerı güvenilir/özel/üretim servisi değildir. Çevrimdışı mesaj, çok cihazlı senkronizasyon, sunucuda geçmiş, kesin teslim garantisi ve gerçek VERDİ tercümesi yoktur. Harici Jitsi görüşmesi ayrı hizmettir, kimlik ve gizlilik şartları farklıdır.</p></details>
+<footer><a href="./relay.html">Çalışan v0.9 testine dön</a> · Ücretsiz test · Apple üyeliği yok</footer>
+</main><script src="./family-v1.js" defer></script></body></html>
