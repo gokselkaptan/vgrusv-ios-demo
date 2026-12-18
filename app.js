@@ -38,7 +38,18 @@ function extractCode(input){
  throw Error('Geçerli Family Connect bağlantısı veya eski uzun kod bulunamadı.');
 }
 const STUN_SERVERS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
-function status(message){byId('connectionStatus').textContent=message;}
+function status(message){byId('connectionStatus').textContent=message;updateDiagnostics();}
+function updateDiagnostics(){
+ const el=byId('diagnosticText');if(!el)return;
+ if(!peer){el.textContent='Oturum başlatılmadı. Davet oluşturun veya daveti açın.';return;}
+ const sdp=[peer.localDescription&&peer.localDescription.sdp,peer.remoteDescription&&peer.remoteDescription.sdp].filter(Boolean);
+ const local=peer.localDescription&&peer.localDescription.sdp||'';
+ const remote=peer.remoteDescription&&peer.remoteDescription.sdp||'';
+ const count=(v,type)=>(v.match(new RegExp(' typ '+type+'(?:\\s|$)','g'))||[]).length;
+ const items=['Rol: '+(role==='host'?'Davet gönderen':'Davet alan'),'Sinyal: '+peer.signalingState,'ICE: '+peer.iceConnectionState,'Ağ: '+peer.connectionState,'Veri kanalı: '+(channel?channel.readyState:'henüz yok'),'Yerel aday: '+count(local,'host')+' yerel / '+count(local,'srflx')+' genel IP','Karşıdan aday: '+count(remote,'host')+' yerel / '+count(remote,'srflx')+' genel IP','Ekran: '+(document.hidden?'arka planda':'ön planda')];
+ el.textContent=items.join(' · ');
+}
+
 function connected(){return channel&&channel.readyState==='open';}
 function message(text,own,subtitle){
  const item=document.createElement('div');item.className='bubble '+(own?'own':'incoming');
@@ -60,6 +71,7 @@ function attachChannel(ch){
  channel.onopen=()=>{status('Bağlandı · iki telefon arasında canlı mesajlaşma açık');byId('onlineIndicator').textContent='●';};
  channel.onclose=()=>{status('Bağlantı kapandı · tekrar eşleştirin');byId('onlineIndicator').textContent='○';};
  channel.onerror=()=>status('Veri kanalı hatası · tekrar eşleştirin');
+ updateDiagnostics();
  channel.onmessage=event=>{if(typeof event.data==='string'&&event.data.length<=2000)message(event.data,false,'WebRTC üzerinden alındı');};
 }
 function createPeer(){
@@ -71,11 +83,16 @@ function createPeer(){
   if(peer.connectionState==='connected'&&connectTimer){clearTimeout(connectTimer);connectTimer=null;}
   if(peer.connectionState==='failed')status('Bağlantı başarısız: Ağınız TURN aktarımı gerektiriyor olabilir; bu ücretsiz sürümde TURN yok.');
   if(peer.connectionState==='disconnected')status('Bağlantı kesildi. İki telefonda yeniden eşleştirme yapın.');
+  updateDiagnostics();
  };
  peer.oniceconnectionstatechange=()=>{
   if(peer&&peer.iceConnectionState==='failed')status('Doğrudan bağlantı kurulamadı. NAT/güvenlik duvarı veya operatör kısıtlaması olabilir. TURN kullanılmıyor.');
+  updateDiagnostics();
  };
  peer.ondatachannel=event=>attachChannel(event.channel);
+ peer.onsignalingstatechange=updateDiagnostics;
+ peer.onicegatheringstatechange=updateDiagnostics;
+ updateDiagnostics();
 }
 async function gather(){
  const pc=peer;
@@ -90,7 +107,7 @@ async function gather(){
 function code(obj){return btoa(JSON.stringify(obj));}
 function startConnectionTimer(){
  if(connectTimer)clearTimeout(connectTimer);
- connectTimer=setTimeout(()=>{if(peer&&!connected())status('35 saniyedir bağlantı yok. Karşılıklı kodları uyguladıysanız doğrudan P2P ağ yolu bulunamamış olabilir; TURN aktarımı tanımlı değil.');},35000);
+ connectTimer=setTimeout(()=>{if(peer&&!connected())status('Bağlantı kurulamadı: ICE '+peer.iceConnectionState+'. STUN tek başına yeterli olmayabilir; TURN aktarımı tanımlı değil.');},35000);
 }
 function decode(s){
  let obj;try{obj=JSON.parse(atob(s.trim().replace(/\s/g,'')));}catch{throw Error('Kod çözülemedi. Tamamını kopyaladığınızdan emin olun.');}
@@ -138,6 +155,8 @@ byId('hostButton').addEventListener('click',()=>run(byId('hostButton'),host));
 byId('guestButton').addEventListener('click',()=>run(byId('guestButton'),guest));
 byId('applyCode').addEventListener('click',()=>run(byId('applyCode'),applyCode));
 byId('disconnectButton').addEventListener('click',resetPeer);
+byId('diagnoseButton').addEventListener('click',updateDiagnostics);
+document.addEventListener('visibilitychange',updateDiagnostics);
 byId('pasteReply').addEventListener('click',async()=>{
  try{
   if(!navigator.clipboard||!navigator.clipboard.readText)throw Error('Pano okuma izni yok');
@@ -158,7 +177,7 @@ byId('refreshPage').addEventListener('click',async()=>{
   if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update();}
  }catch{}
  const url=new URL(location.href);
- url.searchParams.set('v','0.7');
+ url.searchParams.set('v','0.8');
  location.assign(url.href);
 });
 byId('copyCode').addEventListener('click',async()=>{
