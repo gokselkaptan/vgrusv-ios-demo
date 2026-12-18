@@ -151,7 +151,12 @@ function approveAll(b){
  const history=[...a.local.entries()].find(([key])=>key.includes('history_'));
  assert(history,'local history must exist');
  assert(!history[1].includes('Merhaba Isil'),'plaintext must not be stored in local history');
+ // Leaving and reopening the identical private invitation should restore this device's history.
+ node(b,'exitRoom').trigger('click');
+ b.location.hash=new URL(invitation).hash;
+ b.events.load();
+ await until(()=>flatten(node(b,'messages')).includes('Merhaba Isil'),'encrypted history restores after reopening room');
  for(const s of [...broker.sockets])s.close();
- console.log('PASS: syntax, HTML binding, dual-browser invite, signed room hello, mutual approval, encrypted chat, delivery/read receipts, encrypted local history');
+ console.log('PASS: syntax, HTML binding, dual-browser invite, signed room hello, mutual approval, encrypted chat, delivery/read receipts, encrypted local history and reopen');
  process.exit(0);
 })().catch(err=>{console.error(err);process.exit(1);});
