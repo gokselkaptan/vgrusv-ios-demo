@@ -154,7 +154,7 @@ function setMembers(){
     if(!confirm(person.name+' ('+prettyId(id)+') cihazını tanıdığınızdan ve kimlik izini karşılaştırdığınızdan emin misiniz?'))return;
     trusted.add(id);saveStore(roomStore('trusted'),[...trusted]);setMembers();updateSend();
     const pending=queued.get(id)||[];queued.delete(id);
-    for(const saved of pending)await receiveEnvelope(saved,false);
+    for(const saved of pending){seen.delete(saved.id);await receiveEnvelope(saved,false);}
     // Let the other device discover this session after authorization.
     announce().catch(()=>{});
    });
@@ -264,7 +264,7 @@ async function enter(secret){
  const url=new URL(location.href);url.hash='room='+secret;
  history.replaceState(null,'',url.pathname+url.search+url.hash);
  $('invite').value=url.href;
- $('roomName').value=readStore('fc_v1_name','')||$('nickname').value.trim();
+ $('roomName').value=$('nickname').value.trim()||readStore('fc_v1_name','');
  trusted=new Set(readStore(roomStore('trusted'),[]));
  $('room').hidden=false;$('setup').hidden=true;active=true;
  const epoch=++roomEpoch;
