@@ -4,7 +4,7 @@
 const BROKER='wss://broker.emqx.io:8084/mqtt';
 const $=id=>document.getElementById(id);
 const enc=new TextEncoder(),dec=new TextDecoder();
-let ws=null,roomKey=null,topic=null,active=false,subscribed=false,roomEpoch=0;
+let ws=null,roomKey=null,topic=null,callSlug=null,active=false,subscribed=false,roomEpoch=0;
 let reconnectTimer=null,pingTimer=null,device=null,identityPromise=null,translationDraft=null;
 const clientId='fc10_'+hex(crypto.getRandomValues(new Uint8Array(12)));
 let trusted=new Set(),members=new Map(),queued=new Map(),seen=new Set(),helloSeen=new Set();
@@ -61,7 +61,7 @@ function cleanTimers(){if(reconnectTimer){clearTimeout(reconnectTimer);reconnect
 function leave(){
  roomEpoch++;active=false;subscribed=false;cleanTimers();
  if(ws){const old=ws;ws=null;try{old.close();}catch{}}
- topic=null;roomKey=null;seen.clear();helloSeen.clear();queued.clear();trusted.clear();members.clear();ownStatus.clear();
+ topic=null;roomKey=null;callSlug=null;seen.clear();helloSeen.clear();queued.clear();trusted.clear();members.clear();ownStatus.clear();
  $('room').hidden=true;$('setup').hidden=false;
  history.replaceState(null,'',location.pathname+location.search);
  $('members').replaceChildren();$('messages').replaceChildren();
@@ -260,6 +260,8 @@ async function enter(secret){
  const bytes=unb64u(secret);
  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
  topic='familyconnect_v1_'+hex(digest.subarray(0,20));
+ const callDigest=new Uint8Array(await crypto.subtle.digest('SHA-256',join(bytes,enc.encode('FAMILY_V1_JITSI'))));
+ callSlug=hex(callDigest).slice(0,32);
  roomKey=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['encrypt','decrypt']);
  const url=new URL(location.href);url.hash='room='+secret;
  history.replaceState(null,'',url.pathname+url.search+url.hash);
@@ -307,8 +309,8 @@ function externalTranslate(){
  window.open(url,'_blank','noopener,noreferrer');
 }
 function callLink(){
- if(!topic)throw Error('Önce aile odasına katılın.');
- return 'https://meet.jit.si/FamilyConnect'+topic.slice(-32);
+ if(!topic||!callSlug)throw Error('Önce aile odasına katılın.');
+ return 'https://meet.jit.si/FamilyConnect'+callSlug;
 }
 function openCall(audio){
  if(!confirm('Harici Jitsi Meet açılacak; cihazınızın mikrofon/kamera izinlerini ve bağlantı meta verilerini Jitsi işleyebilir. Oda oluşturan kişi için hesap girişi istenebilir. Devam?'))return;
