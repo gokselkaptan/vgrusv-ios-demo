@@ -153,4 +153,5 @@ function approveAll(b){
  assert(!history[1].includes('Merhaba Isil'),'plaintext must not be stored in local history');
  for(const s of [...broker.sockets])s.close();
  console.log('PASS: syntax, HTML binding, dual-browser invite, signed room hello, mutual approval, encrypted chat, delivery/read receipts, encrypted local history');
-})().catch(err=>{console.error(err);process.exitCode=1;});
+ process.exit(0);
+})().catch(err=>{console.error(err);process.exit(1);});
