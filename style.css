@@ -17,3 +17,5 @@
 .emoji-pair{background:#203957;border:1px solid #6187b6;border-radius:12px;padding:12px;margin:12px 0}.emoji-pair strong{display:block;font-size:21px;letter-spacing:1px;line-height:1.55}.emoji-pair small{display:block;color:#abc2e5;font-size:11px;line-height:1.45;margin-top:3px}.pairing details{margin:12px 0;padding:9px;border:1px solid #405577;border-radius:9px}.pairing summary{cursor:pointer;color:#aecaf4;font-size:12px}.pairing #outgoingLink{font-size:12px;min-height:80px}
 
 .share-help{background:#102b42;border:1px solid #477397;border-radius:10px;padding:11px 12px;color:#c5f7df!important;font-size:13px!important;line-height:1.55}.pairbuttons button:disabled{opacity:.42;cursor:not-allowed}.pairbuttons button:not(:disabled){touch-action:manipulation}
+
+.diagnostics{border:1px solid #567295;background:#102036;border-radius:11px;padding:12px;margin:12px 0}.diagnostics strong{display:block;margin-bottom:6px}.diagnostics p{color:#b7d8ff;font-size:12px;overflow-wrap:anywhere;line-height:1.6}.diagnostics button{margin-top:5px}
