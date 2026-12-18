@@ -1,3 +1,28 @@
+# Family Connect — VgrusV test platform
+
+## v0.9: independent cross-network chat trial
+
+**Test URL:** https://gokselkaptan.github.io/vgrusv-ios-demo/relay.html
+
+The old WebRTC/manual-SDP P2P prototype remains at the root URL, unchanged except a link to this test page.
+
+v0.9 uses a **public EMQX MQTT demo broker** at `wss://broker.emqx.io:8084/mqtt` as an intermediary for two browsers across different networks. This is explicitly a **public testing facility, NOT production infrastructure**. It requires no Apple Developer subscription, account setup or paid relay. It can be unavailable, rate-limited or removed without notice. It has no authentication or durable queue.
+
+The app creates a random 256-bit room key on the creator's device, shares it only in the invitation URL fragment (`#room=...`), derives a topic from SHA-256(key), and uses browser WebCrypto AES-GCM with a fresh 96-bit IV for each message and topic as additional authenticated data. The broker sees only encrypted message bodies, topic and network metadata, not plaintext. Anyone who obtains the full invitation link can enter the room and decrypt or impersonate participants. There is **no verified identity binding, audited E2EE, forward secrecy, message receipt, inbox, history or offline delivery**. Never exchange sensitive or personal content in this demo.
+
+### Two-phone test
+
+1. On Samsung Chrome open the test URL and select **Yeni test odası oluştur**.
+2. Share the **full invitation link** privately with iPhone user. It is a secret; do not post it publicly.
+3. iPhone Safari opens that invitation; both phones should show the green **Mesaj aktarım sunucusuna bağlandı** message. They need not be on the same Wi-Fi.
+4. Both devices must stay in the foreground, internet connected. Send **a harmless test message** such as “Merhaba, görüyor musun?” and check whether it appears on the other screen.
+5. The public test broker only carries live messages (QoS0); if either phone is offline/suspended, messages can be lost. Delivery is not acknowledged. The "sent" bubble confirms only local publish attempt.
+6. If a browser cannot connect to port 8084, it displays an error and reconnects; some mobile networks may block that port.
+
+**Next step for a real family product:** Replace the public broker with a company-controlled or properly provisioned service supporting identities, permission enforcement, revocation, end-to-end verified identity, authenticated encryption, offline delivery and secure message retention. Provisioning external accounts or any billing remains out of scope unless user approves.
+
+---
+
 # Family Connect — VgrusV iPhone/Android WebRTC Test (v0.7)
 
 Public, standalone experimental browser client at **https://gokselkaptan.github.io/vgrusv-ios-demo/**, separate from the private VgrusV repository.
