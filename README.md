@@ -1,3 +1,32 @@
+# Family Connect — v1.0 ALFA (experimental)
+
+**Versioned test URL:** https://gokselkaptan.github.io/vgrusv-ios-demo/family-v1.html
+
+**Stable previous test:** https://gokselkaptan.github.io/vgrusv-ios-demo/relay.html (v0.9 remains unchanged)
+
+## Implemented in v1.0 alpha
+- Persisted **device-local ECDSA P-256 identity** via IndexedDB non-extractable signing key, with manual fingerprint comparison and local peer approval. This is NOT an authenticated server-side family account and does not verify real-world identities.
+- Encrypted AES-GCM MQTT messages on the existing EMQX **public test broker**, plus ECDSA signatures and public-key verification. Anyone holding the full private invitation URL has the room secret; manual device approval only gates local client display and does not revoke knowledge of that secret. In case of compromise, create a new room.
+- Up to 100 encrypted chat envelope records persisted **locally per room** in browser localStorage, decrypted using the secret contained in the invitation URL fragment. Not synchronized; browser storage clearing removes history. Device browser/local storage compromise may expose the URL/key.
+- Encrypted **delivered** receipt sent when an approved recipient's browser decrypts a message. **Read** receipt is only sent when recipient explicitly taps **Okundu bildir**. No QoS1/2 guarantee, no offline inbox or guaranteed receipt.
+- Optional browser-native Translator API for supported browsers/models and **explicit, consent-based** Google Translate fallback. Real VERDİ translation service is not connected. The external fallback transmits typed text to Google when authorized.
+- Separate **Jitsi Meet links** for voice/video; third-party service may require initiator authentication, and handles camera/microphone and communications. Calls are NOT hosted in or secured by Family Connect.
+
+## Two-device test protocol
+1. Open v1.0 alpha on Samsung Chrome. Tap Yeni test odası oluştur.
+2. Share the complete invitation **privately** with iPhone Safari.
+3. When both devices become visible, compare the peer's fingerprint using an independent trusted channel. **Each device** taps Bu cihazı onayla.
+4. After approval, send harmless test messages. A received message should show the delivered status on the sender, and a recipient can tap Okundu bildir for a manual read receipt.
+5. Close/reopen the same invite link to verify local history persists on that device. Nothing is synchronized across devices or delivered offline.
+6. Check local translation compatibility on each device; Safari may show not supported. Test third-party Jitsi call links only with informed consent.
+
+## Security cautions and production blockers
+**Do not send sensitive or personal material in this prototype.** The public broker is explicitly for tests, not production. The crypto design and signatures have not received independent security review. Device fingerprint approval is NOT real user account authentication. Public invite holders can decrypt traffic regardless of local approval. There is no server-based access control, identity recovery, online revocation, reliable offline delivery, storage retention policy or audited E2EE. Calls and permitted external translations go to third-party services.
+
+Production work requires a properly secured broker/backend with authenticated users and access controls, server-enforced revocation, key rotation, durable delivery/inbox, secure cross-device history synchronization, independent security audit and a supported translation/communications service. No paid vendor, account, Apple Developer license, or third-party deployment has been provisioned.
+
+---
+
 # Family Connect — VgrusV test platform
 
 ## v0.9: independent cross-network chat trial
